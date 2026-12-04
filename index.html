@@ -15,13 +15,94 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23005eb8'/><text x='32' y='44' font-size='34' text-anchor='middle'>🛒</text></svg>"
     />
-    <script type="module" crossorigin src="./assets/index-CMqZcI3G.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CRKofxd0.css">
+    <script type="module" crossorigin src="./assets/index-CWV_BUhl.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/vendor-libs-CB90aKF0.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-three-3Wf2Sp6s.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BFulX67W.css">
   </head>
   <body>
     <div id="app">
       <canvas id="game-canvas"></canvas>
       <canvas id="ui-canvas"></canvas>
     </div>
+
+    <!-- Instant 0ms Kid-Friendly Loading Screen (visible before JS downloads; hides only after 100% assets ready!) -->
+    <div id="boot-loader" role="status" aria-live="polite">
+      <div class="boot-cloud boot-cloud-1"></div>
+      <div class="boot-cloud boot-cloud-2"></div>
+      <div class="boot-cloud boot-cloud-3"></div>
+
+      <div class="boot-card">
+        <div class="boot-scene-icons" aria-hidden="true">
+          <span class="boot-car">🚗</span>
+          <span class="boot-dots">···</span>
+          <span class="boot-store">🏬</span>
+          <span class="boot-cart">🛒</span>
+        </div>
+
+        <h1 class="boot-title">超级大超市</h1>
+        <p class="boot-subtitle">小汽车正在加油，准备好一起去逛超市啦！</p>
+
+        <div class="boot-bar-wrap">
+          <div id="boot-bar-fill" class="boot-bar-fill" style="width: 4%"></div>
+        </div>
+
+        <div class="boot-meta">
+          <span id="boot-stage" class="boot-stage">正在启动游戏程序...</span>
+          <span id="boot-pct" class="boot-pct">4%</span>
+        </div>
+        <div id="boot-detail" class="boot-detail">正在下载轻量化引擎</div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var fill = document.getElementById('boot-bar-fill');
+        var pctEl = document.getElementById('boot-pct');
+        var stageEl = document.getElementById('boot-stage');
+        var detailEl = document.getElementById('boot-detail');
+        var overlay = document.getElementById('boot-loader');
+        var curPct = 4;
+        var controlled = false;
+
+        function paint(pct, stage, detail) {
+          var clamped = Math.max(curPct, Math.min(100, Math.round(pct)));
+          curPct = clamped;
+          if (fill) fill.style.width = clamped + '%';
+          if (pctEl) pctEl.textContent = clamped + '%';
+          if (stage && stageEl) stageEl.textContent = stage;
+          if (detail !== undefined && detailEl) detailEl.textContent = detail;
+        }
+
+        // Gentle smooth creep from 4% -> 14% while initial JS bundle downloads so screen never looks frozen
+        var preTimer = setInterval(function () {
+          if (controlled || curPct >= 14) {
+            clearInterval(preTimer);
+            return;
+          }
+          paint(curPct + 1);
+        }, 180);
+
+        window.__BOOT_UI__ = {
+          setProgress: function (pct, stage, detail) {
+            controlled = true;
+            clearInterval(preTimer);
+            paint(pct, stage, detail);
+          },
+          finish: function () {
+            controlled = true;
+            clearInterval(preTimer);
+            paint(100, '🎉 全部准备好啦！出发咯！', '欢迎来到超级大超市');
+            if (!overlay) return;
+            setTimeout(function () {
+              overlay.classList.add('boot-done');
+              setTimeout(function () {
+                overlay.style.display = 'none';
+              }, 380);
+            }, 260);
+          },
+        };
+      })();
+    </script>
   </body>
 </html>
